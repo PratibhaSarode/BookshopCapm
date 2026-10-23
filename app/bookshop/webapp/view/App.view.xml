@@ -1,0 +1,58 @@
+<mvc:View xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:core="sap.ui.core" controllerName="capm.bookshop.controller.App" displayBlock="true">
+  <App id="app">
+    <Page title="Bookshop Management" showNavButton="false">
+      <headerContent><ObjectStatus id="connectionStatus" text="Connecting to CAP service…" state="Information"/><Button icon="sap-icon://refresh" tooltip="Refresh data" press="onRefresh"/></headerContent>
+      <content>
+        <IconTabBar id="mainTabs" expandable="false" select="onTabSelect" class="sapUiResponsiveContentPadding">
+          <items>
+            <IconTabFilter key="catalogue" text="Book Catalogue" icon="sap-icon://books" count="{= ${vm>/books}.length }">
+              <VBox class="sapUiSmallMarginTop" width="100%">
+                <MessageStrip text="Browse the catalogue, then buy or rent available copies. Rental rate is 5% of the book price per day." type="Information" showIcon="true" class="sapUiSmallMarginBottom"/>
+                <HBox wrap="Wrap" alignItems="Center" class="sapUiSmallMarginBottom">
+                  <SearchField width="22rem" placeholder="Search title, author, ISBN, genre…" liveChange="onSearch" search="onSearch" class="sapUiTinyMarginEnd sapUiTinyMarginBottom"/>
+                  <Label text="Genre" class="sapUiTinyMarginEnd"/><Select id="genreSelect" width="12rem" change="onGenreChange" class="sapUiTinyMarginEnd sapUiTinyMarginBottom"><items><core:Item key="" text="All genres"/></items></Select>
+                  <Label text="Sort by" class="sapUiTinyMarginEnd"/><Select selectedKey="title" change="onSortChange" width="12rem" class="sapUiTinyMarginBottom"><items><core:Item key="title" text="Title (A–Z)"/><core:Item key="priceAsc" text="Price (low to high)"/><core:Item key="priceDesc" text="Price (high to low)"/><core:Item key="stock" text="Stock (high to low)"/></items></Select>
+                </HBox>
+                <HBox wrap="Wrap" class="sapUiSmallMarginBottom">
+                  <GenericTile header="Book titles" subheader="In catalogue" class="sapUiTinyMarginEnd sapUiTinyMarginBottom"><TileContent><NumericContent value="{= ${vm>/books}.length }"/></TileContent></GenericTile>
+                  <GenericTile header="Available copies" subheader="Current stock" class="sapUiTinyMarginEnd sapUiTinyMarginBottom"><TileContent><NumericContent value="{vm>/totalStock}"/></TileContent></GenericTile>
+                  <GenericTile header="Genres" subheader="Distinct categories" class="sapUiTinyMarginBottom"><TileContent><NumericContent value="{vm>/totalGenres}"/></TileContent></GenericTile>
+                </HBox>
+                <Table id="booksTable" items="{vm>/filteredBooks}" growing="true" growingThreshold="20" noDataText="No books match the search." sticky="ColumnHeaders,HeaderToolbar">
+                  <headerToolbar><OverflowToolbar><Title text="Books" level="H2"/><ToolbarSpacer/><Text text="{= ${vm>/filteredBooks}.length + ' result(s)' }"/></OverflowToolbar></headerToolbar>
+                  <columns>
+                    <Column minScreenWidth="Tablet" demandPopin="true"><Text text="Title / ISBN"/></Column><Column minScreenWidth="Tablet" demandPopin="true"><Text text="Author"/></Column><Column minScreenWidth="Tablet" demandPopin="true"><Text text="Genre / Language"/></Column><Column hAlign="End"><Text text="Price"/></Column><Column hAlign="End"><Text text="Daily rental"/></Column><Column hAlign="End"><Text text="Stock"/></Column><Column width="12rem" hAlign="Center"><Text text="Actions"/></Column>
+                  </columns>
+                  <items><ColumnListItem vAlign="Middle">
+                    <cells><VBox><Title text="{vm>title}" level="H5"/><Text text="{= 'ISBN: ' + (${vm>isbn} || '—') }"/></VBox><Text text="{= ${vm>author/name} || 'Not listed' }"/><VBox><Text text="{= ${vm>genre/name} || 'Uncategorised' }"/><Text text="{= ${vm>language/name} || '—' }"/></VBox><ObjectNumber number="{vm>price}" unit="INR"/><ObjectNumber number="{= (Number(${vm>price}) * 0.05).toFixed(2) }" unit="INR/day"/><ObjectStatus text="{vm>stock}" state="{= Number(${vm>stock}) > 0 ? 'Success' : 'Error' }"/><HBox justifyContent="Center"><Button text="Buy" type="Emphasized" enabled="{= Number(${vm>stock}) > 0 }" press="onBuy" class="sapUiTinyMarginEnd"/><Button text="Rent" enabled="{= Number(${vm>stock}) > 0 }" press="onRent"/></HBox></cells>
+                  </ColumnListItem></items>
+                </Table>
+              </VBox>
+            </IconTabFilter>
+            <IconTabFilter key="admin" text="Administration" icon="sap-icon://business-objects-experience">
+              <VBox class="sapUiSmallMarginTop">
+                <MessageStrip text="Rental charges are estimated as daily rate × quantity × billable days (minimum one day). These are accrued estimates, not payment records." type="Warning" showIcon="true" class="sapUiSmallMarginBottom"/>
+                <HBox wrap="Wrap" class="sapUiSmallMarginBottom">
+                  <GenericTile header="Purchase revenue" subheader="Recorded purchase totals" class="sapUiTinyMarginEnd sapUiTinyMarginBottom"><TileContent><NumericContent value="{vm>/purchaseRevenue}" scale="INR"/></TileContent></GenericTile>
+                  <GenericTile header="Rental charges accrued" subheader="Estimated to date" class="sapUiTinyMarginEnd sapUiTinyMarginBottom"><TileContent><NumericContent value="{vm>/rentalRevenue}" scale="INR"/></TileContent></GenericTile>
+                  <GenericTile header="Active rental items" subheader="Not yet returned" class="sapUiTinyMarginBottom"><TileContent><NumericContent value="{vm>/activeRentals}"/></TileContent></GenericTile>
+                </HBox>
+                <Toolbar><Title text="Rented books" level="H2"/><ToolbarSpacer/><Button text="Refresh reports" icon="sap-icon://refresh" press="onLoadAdmin"/></Toolbar>
+                <Table items="{vm>/rentalRows}" growing="true" noDataText="No rental transactions found.">
+                  <columns><Column><Text text="Rental ID"/></Column><Column><Text text="Book"/></Column><Column><Text text="Customer"/></Column><Column minScreenWidth="Tablet" demandPopin="true"><Text text="Rented on"/></Column><Column hAlign="End"><Text text="Qty"/></Column><Column hAlign="End"><Text text="Daily rate"/></Column><Column minScreenWidth="Tablet" demandPopin="true"><Text text="Returned on"/></Column><Column><Text text="Status"/></Column><Column hAlign="End"><Text text="Accrued rent"/></Column><Column><Text text="Action"/></Column></columns>
+                  <items><ColumnListItem><cells><Text text="{vm>rentalIDShort}"/><VBox><Text text="{vm>bookTitle}"/><Text text="{vm>isbn}"/></VBox><VBox><Text text="{vm>customerName}"/><Text text="{vm>customerEmail}"/></VBox><Text text="{vm>rentedOn}"/><Text text="{vm>quantity}"/><ObjectNumber number="{vm>dailyRate}" unit="INR/day"/><Text text="{vm>returnedOn}"/><ObjectStatus text="{vm>status}" state="{= ${vm>status} === 'Active' ? 'Warning' : 'Success' }"/><ObjectNumber number="{vm>rentAccrued}" unit="INR"/><Button text="Return book" type="Emphasized" enabled="{= ${vm>status} === 'Active' }" press="onReturnRental"/></cells></ColumnListItem></items>
+                </Table>
+                <Toolbar class="sapUiMediumMarginTop"><Title text="Purchased books" level="H2"/><ToolbarSpacer/><Text text="{= ${vm>/purchases}.length + ' order(s)' }"/></Toolbar>
+                <Table items="{vm>/purchaseRows}" growing="true" noDataText="No purchase transactions found.">
+                  <columns><Column><Text text="Purchase ID"/></Column><Column><Text text="Book"/></Column><Column><Text text="Customer"/></Column><Column minScreenWidth="Tablet" demandPopin="true"><Text text="Purchased on"/></Column><Column hAlign="End"><Text text="Qty"/></Column><Column hAlign="End"><Text text="Unit price"/></Column><Column hAlign="End"><Text text="Line total"/></Column><Column hAlign="End"><Text text="Order total"/></Column></columns>
+                  <items><ColumnListItem><cells><Text text="{vm>purchaseIDShort}"/><VBox><Text text="{vm>bookTitle}"/><Text text="{vm>isbn}"/></VBox><VBox><Text text="{vm>customerName}"/><Text text="{vm>customerEmail}"/></VBox><Text text="{vm>purchasedOn}"/><Text text="{vm>quantity}"/><ObjectNumber number="{vm>unitPrice}" unit="INR"/><ObjectNumber number="{vm>lineTotal}" unit="INR"/><ObjectNumber number="{vm>orderTotal}" unit="INR"/></cells></ColumnListItem></items>
+                </Table>
+              </VBox>
+            </IconTabFilter>
+          </items>
+        </IconTabBar>
+      </content>
+      <footer><OverflowToolbar><Text text="Bookshop demo · CAP OData V4 backend · SAPUI5 Fiori-style interface"/><ToolbarSpacer/><Text text="Rental rate: 5% of book price per day"/></OverflowToolbar></footer>
+    </Page>
+  </App>
+</mvc:View>

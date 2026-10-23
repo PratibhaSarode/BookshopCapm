@@ -1,0 +1,33 @@
+{
+  "name": "capm-bookshop-node25",
+  "version": "1.1.0",
+  "description": "CAPM Bookshop demo configured for modern CAP Node.js and native SQLite",
+  "private": true,
+  "scripts": {
+    "start": "cds-serve",
+    "watch": "cds watch",
+    "build": "cds build --production"
+  },
+  "dependencies": {
+    "@sap/cds": "^10.0.0",
+    "express": "^5.1.0"
+  },
+  "devDependencies": {
+    "@cap-js/sqlite": "^3.1.2",
+    "@sap/cds-dk": "^10.0.0"
+  },
+  "cds": {
+    "requires": {
+      "db": {
+        "kind": "sqlite",
+        "credentials": {
+          "url": "db.sqlite"
+        }
+      },
+      "queue": false
+    }
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

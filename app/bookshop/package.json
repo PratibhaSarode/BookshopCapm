@@ -1,0 +1,7 @@
+{
+  "name": "capm-bookshop-ui5",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": { "start": "ui5 serve -o index.html" },
+  "devDependencies": { "@ui5/cli": "^4.0.0", "ui5-middleware-simpleproxy": "^3.4.0" }
+}

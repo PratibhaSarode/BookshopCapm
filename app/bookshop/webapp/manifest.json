@@ -1,0 +1,116 @@
+{
+  "_version": "1.65.0",
+  "sap.app": {
+    "id": "capm.bookshop",
+    "type": "application",
+    "title": "Bookshop Management",
+    "description": "SAPUI5 Fiori application for book catalogue, purchases, rentals and administration",
+    "applicationVersion": {
+      "version": "1.0.0"
+    },
+    "dataSources": {
+      "bookService": {
+        "uri": "/book/",
+        "type": "OData",
+        "settings": {
+          "odataVersion": "4.0",
+          "localUri": "localService/metadata.xml"
+        }
+      }
+    }
+  },
+  "sap.ui": {
+    "technology": "UI5",
+    "deviceTypes": {
+      "desktop": true,
+      "tablet": true,
+      "phone": true
+    }
+  },
+  "sap.ui5": {
+    "flexEnabled": false,
+    "dependencies": {
+      "minUI5Version": "1.120.0",
+      "libs": {
+        "sap.m": {},
+        "sap.ui.core": {},
+        "sap.ui.layout": {}
+      }
+    },
+    "models": {
+      "": {
+        "dataSource": "bookService",
+        "settings": {
+          "odataVersion": "4.0",
+          "synchronizationMode": "None",
+          "operationMode": "Server",
+          "autoExpandSelect": true,
+          "earlyRequests": true
+        }
+      },
+      "vm": {
+        "type": "sap.ui.model.json.JSONModel",
+        "settings": {
+          "defaultBindingMode": "TwoWay"
+        }
+      },
+      "i18n": {
+        "type": "sap.ui.model.resource.ResourceModel",
+        "settings": {
+          "bundleName": "capm.bookshop.i18n.i18n"
+        }
+      }
+    },
+    "rootView": {
+      "viewName": "capm.bookshop.view.App",
+      "type": "XML",
+      "async": true,
+      "id": "App"
+    },
+    "routing": {
+      "config": {
+        "routerClass": "sap.m.routing.Router",
+        "viewType": "XML",
+        "viewPath": "capm.bookshop.view",
+        "controlId": "app",
+        "controlAggregation": "pages",
+        "async": true,
+        "clearControlAggregation": false
+      },
+      "routes": [
+        {
+          "pattern": "books",
+          "name": "books",
+          "target": "books"
+        },
+        {
+          "pattern": "details/{bookId}",
+          "name": "details",
+          "target": "details"
+        },
+        {
+          "pattern": "admin",
+          "name": "admin",
+          "target": "admin"
+        }
+      ],
+      "targets": {
+        "books": {
+          "viewName": "Books",
+          "viewId": "Books",
+          "viewLevel": 1
+        },
+        "details": {
+          "viewName": "BookDetails",
+          "viewId": "BookDetails",
+          "viewLevel": 2
+        },
+        "admin": {
+          "viewName": "Admin",
+          "viewId": "Admin",
+          "viewLevel": 1
+        }
+      }
+    }
+  }
+}
